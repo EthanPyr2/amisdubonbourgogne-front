@@ -44,3 +44,6 @@ Thumbs.db
 
 # Secrets locaux
 .env
+
+# Sauvegardes de la base
+backups/

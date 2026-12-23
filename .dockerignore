@@ -6,3 +6,6 @@ dist
 .idea
 compose.yaml
 Caddyfile
+.env
+backups
+scripts
