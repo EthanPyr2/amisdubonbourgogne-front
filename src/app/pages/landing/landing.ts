@@ -5,6 +5,7 @@ import { Wine } from '../../model/wine.model';
 import { WinePublicService } from '../../service/winePublic.service';
 import { WineBottle } from '../../shared/wine-bottle';
 import { Seo } from '../../shared/seo.service';
+import { CarteState } from '../../service/carte-state.service';
 
 interface Terroir {
   title: string;
@@ -22,6 +23,7 @@ interface Terroir {
 export class Landing {
   private readonly winePublicService = inject(WinePublicService);
 
+  protected readonly activeSlug = inject(CarteState).activeSlug;
   protected readonly spotlight = signal<Wine[]>([]);
   protected readonly loading = signal(true);
 
