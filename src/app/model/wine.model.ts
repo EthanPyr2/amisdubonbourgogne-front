@@ -21,6 +21,7 @@ export interface Wine {
   formats: WineFormat[];
   grapes: string | null;
   description: string | null;
+  imageUrl: string | null;
 
   id?: number;
   available?: boolean;

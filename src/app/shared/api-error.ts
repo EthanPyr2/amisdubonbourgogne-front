@@ -5,7 +5,7 @@ export function apiErrorMessage(error: unknown, fallback: string): string {
     return fallback;
   }
   const detail = typeof error.error?.detail === 'string' ? error.error.detail : null;
-  const technical = !detail || /^(Invalid request content|Failed to read request|Validation failed)/i.test(detail);
+  const technical = !detail || /^(Invalid request content|Failed to read request|Validation failed|Maximum upload size)/i.test(detail);
   if (detail && !technical) {
     return detail;
   }
@@ -16,6 +16,8 @@ export function apiErrorMessage(error: unknown, fallback: string): string {
       return 'Certaines informations sont invalides ou incomplètes.';
     case 404:
       return "Ce vin n'existe plus (il a peut-être été supprimé entre-temps).";
+    case 413:
+      return 'Le fichier est trop volumineux.';
     case 409:
       return 'Cette opération entre en conflit avec les données existantes.';
     default:

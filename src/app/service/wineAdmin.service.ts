@@ -33,4 +33,14 @@ export class WineAdminService {
   create(wine: WineRequest): Observable<Wine>{
     return this.http.post<Wine>(this.url, wine);
   }
+
+  uploadImage(id: number, image: Blob): Observable<Wine> {
+    const body = new FormData();
+    body.append('file', image, 'photo');
+    return this.http.put<Wine>(`${this.url}/${id}/image`, body);
+  }
+
+  deleteImage(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}/image`);
+  }
 }

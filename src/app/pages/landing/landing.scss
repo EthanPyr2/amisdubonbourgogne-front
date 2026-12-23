@@ -110,12 +110,28 @@
 }
 
 .terroir {
+  position: relative;
+  isolation: isolate;
   display: block;
   padding: 2rem;
-  background: var(--app-bg);
-  color: var(--p-text-color);
+  background-color: #1a1a1a;
+  background-position: center;
+  background-size: cover;
+  color: #fff;
   text-decoration: none;
-  transition: background-color 0.2s;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.8));
+    transition: opacity 0.2s;
+  }
+
+  &__muted {
+    color: rgb(255 255 255 / 0.8);
+  }
 
   &__arrow {
     display: inline-flex;
@@ -124,19 +140,18 @@
     justify-content: center;
     width: 2.75rem;
     height: 2.75rem;
-    border: 1px solid var(--app-border-field);
+    border: 1px solid rgb(255 255 255 / 0.5);
     border-radius: 9999px;
     transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
   }
 
-  &:hover {
-    background: var(--p-content-background);
+  &:hover::before {
+    opacity: 0.75;
   }
 
   &:hover &__arrow {
     border-color: var(--p-primary-color);
     background: var(--p-primary-color);
-    color: #fff;
     transform: translateX(4px);
   }
 }

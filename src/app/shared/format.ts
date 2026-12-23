@@ -16,3 +16,12 @@ export const COLOR_LABELS: Record<WineColor, string> = {
   LIQUOREUX: 'Moelleux & liquoreux',
   AUTRE: 'Autre',
 };
+
+export const CAPSULE_COLORS: Record<WineColor, string> = {
+  ROUGE: '#7b1221',
+  BLANC: '#c9a227',
+  ROSE: '#d98c9a',
+  EFFERVESCENT: '#d4b24c',
+  LIQUOREUX: '#b8860b',
+  AUTRE: '#6b6b6b',
+};

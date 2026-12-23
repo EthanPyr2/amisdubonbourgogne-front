@@ -1,17 +1,19 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
-import { Wine, WineColor } from '../../model/wine.model';
+import { Wine } from '../../model/wine.model';
 import { WinePublicService } from '../../service/winePublic.service';
+import { WineBottle } from '../../shared/wine-bottle';
 
 interface Terroir {
   title: string;
   tagline: string;
+  image: string;
   queryParams: Record<string, string>;
 }
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, WineBottle],
   selector: 'app-landing',
   styleUrl: './landing.scss',
   templateUrl: './landing.html',
@@ -23,10 +25,10 @@ export class Landing {
   protected readonly loading = signal(true);
 
   protected readonly terroirs: Terroir[] = [
-    { title: 'Bourgogne', tagline: 'La finesse et l’élégance du pinot noir et du chardonnay.', queryParams: { region: 'bourgogne' } },
-    { title: 'Vallée du Rhône', tagline: 'La générosité et le caractère des grandes syrah et grenache.', queryParams: { region: 'rhone' } },
-    { title: 'Loire', tagline: 'La fraîcheur et la diversité, du sauvignon au cabernet franc.', queryParams: { region: 'loire' } },
-    { title: 'Nos découvertes', tagline: 'Les coups de cœur du moment, choisis par Gerard Mostert.', queryParams: { selection: 'vedette' } },
+    { title: 'Bourgogne', tagline: 'La finesse et l’élégance du pinot noir et du chardonnay.', image: '/regions/bourgogne.jpg', queryParams: { region: 'bourgogne' } },
+    { title: 'Vallée du Rhône', tagline: 'La générosité et le caractère des grandes syrah et grenache.', image: '/regions/rhone.jpg', queryParams: { region: 'rhone' } },
+    { title: 'Loire', tagline: 'La fraîcheur et la diversité, du sauvignon au cabernet franc.', image: '/regions/loire.jpg', queryParams: { region: 'loire' } },
+    { title: 'Nos découvertes', tagline: 'Les coups de cœur du moment, choisis par Gerard Mostert.', image: '/regions/cave.jpg', queryParams: { selection: 'vedette' } },
   ];
 
   constructor() {
@@ -49,17 +51,5 @@ export class Landing {
 
   protected formatPrice(price: number): string {
     return price.toLocaleString('fr-BE', { style: 'currency', currency: 'EUR' });
-  }
-
-  protected capsuleColor(color: WineColor): string {
-    const colors: Record<WineColor, string> = {
-      ROUGE: '#7b1221',
-      BLANC: '#c9a227',
-      ROSE: '#d98c9a',
-      EFFERVESCENT: '#d4b24c',
-      LIQUOREUX: '#b8860b',
-      AUTRE: '#6b6b6b',
-    };
-    return colors[color];
   }
 }

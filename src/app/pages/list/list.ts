@@ -1,15 +1,13 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { forkJoin } from 'rxjs';
 import { SelectModule } from 'primeng/select';
 import { Wine, WineColor } from '../../model/wine.model';
-import { WinePublicService } from '../../service/winePublic.service';
-import { COLOR_LABELS, formatPrice, formatVolume } from '../../shared/format';
+import { CarteState, SortKey } from '../../service/carte-state.service';
+import { COLOR_LABELS } from '../../shared/format';
+import { WineCard } from '../../shared/wine-card/wine-card';
 import { groupWines, RegionGroup } from './group-wines';
-
-type SortKey = 'carte' | 'prix-asc' | 'prix-desc' | 'nom';
 
 const REGION_FILTERS = [
   { key: 'bourgogne', label: 'Bourgogne', slugs: ['bourgogne'] },
@@ -27,13 +25,13 @@ function minPrice(wine: Wine): number {
 }
 
 @Component({
-  imports: [FormsModule, SelectModule],
+  imports: [FormsModule, SelectModule, WineCard],
   selector: 'app-list',
   styleUrl: './list.scss',
   templateUrl: './list.html',
 })
 export class List {
-  private readonly winePublicService = inject(WinePublicService);
+  private readonly state = inject(CarteState);
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -54,16 +52,16 @@ export class List {
     { key: 'autres', label: 'Autres' },
   ];
 
-  protected readonly search = signal('');
-  protected readonly color = signal<WineColor | null>(null);
-  protected readonly sort = signal<SortKey>('carte');
+  protected readonly search = this.state.search;
+  protected readonly color = this.state.color;
+  protected readonly sort = this.state.sort;
   protected readonly region = signal<string | null>(null);
   protected readonly featuredOnly = signal(false);
-  private readonly featuredSlugs = signal<ReadonlySet<string>>(new Set());
+  private readonly featuredSlugs = this.state.featuredSlugs;
 
-  protected readonly wines = signal<Wine[]>([]);
-  protected readonly loading = signal(true);
-  protected readonly error = signal(false);
+  protected readonly wines = this.state.wines;
+  protected readonly loading = this.state.loading;
+  protected readonly error = this.state.error;
 
   protected readonly filteredWines = computed(() => {
     const term = normalize(this.search().trim());
@@ -98,10 +96,6 @@ export class List {
       !!this.search().trim() || !!this.color() || !!this.region() || this.featuredOnly() || this.sort() !== 'carte',
   );
 
-  protected readonly formatVolume = formatVolume;
-  protected readonly formatPrice = formatPrice;
-  protected readonly colorLabel = (wine: Wine) => COLOR_LABELS[wine.color];
-
   constructor() {
     this.route.queryParamMap
       .pipe(takeUntilDestroyed())
@@ -110,16 +104,20 @@ export class List {
         this.featuredOnly.set(params.get('selection') === 'vedette');
       });
 
-    forkJoin({ all: this.winePublicService.list(), featured: this.winePublicService.listFeatured() }).subscribe({
-      next: ({ all, featured }) => {
-        this.wines.set(all);
-        this.featuredSlugs.set(new Set(featured.map((w) => w.slug)));
-        this.loading.set(false);
-      },
-      error: () => {
-        this.error.set(true);
-        this.loading.set(false);
-      },
+    this.state.load();
+
+    let firstRun = true;
+    effect(() => {
+      this.search();
+      this.color();
+      this.sort();
+      this.region();
+      this.featuredOnly();
+      if (firstRun) {
+        firstRun = false;
+        return;
+      }
+      untracked(() => this.scrollToResults());
     });
   }
 
@@ -156,6 +154,29 @@ export class List {
     }
   }
 
+  private readonly results = viewChild.required<ElementRef<HTMLElement>>('results');
+
+  private scrollToResults(): void {
+    const element = this.results().nativeElement;
+    if (element.getBoundingClientRect().top < 0) {
+      element.scrollIntoView({ block: 'start' });
+    }
+  }
+
+  protected readonly pageSize = 12;
+
+  protected visibleCount(region: string, category: string): number {
+    if (this.search().trim()) return Infinity;
+    return this.state.visibleCounts().get(`${region}|${category}`) ?? this.pageSize;
+  }
+
+  protected showMore(region: string, category: string): void {
+    const key = `${region}|${category}`;
+    this.state.visibleCounts.update((counts) =>
+      new Map(counts).set(key, (counts.get(key) ?? this.pageSize) + this.pageSize),
+    );
+  }
+
   protected resetFilters(): void {
     this.search.set('');
     this.color.set(null);
@@ -168,19 +189,5 @@ export class List {
     if (key === 'autres') return !KNOWN_SLUGS.includes(wine.region.slug);
     const filter = REGION_FILTERS.find((r) => r.key === key);
     return filter ? (filter.slugs as readonly string[]).includes(wine.region.slug) : true;
-  }
-
-  private readonly openWines = signal<ReadonlySet<string>>(new Set());
-
-  protected isOpen(wine: Wine): boolean {
-    return this.openWines().has(wine.slug);
-  }
-
-  protected toggle(wine: Wine): void {
-    this.openWines.update((open) => {
-      const next = new Set(open);
-      next.has(wine.slug) ? next.delete(wine.slug) : next.add(wine.slug);
-      return next;
-    });
   }
 }

@@ -120,123 +120,47 @@
   }
 }
 
-.wine-row {
+.wine-grid {
   display: grid;
-  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr) 7rem minmax(0, 1.3fr) 3rem;
-  align-items: center;
-  gap: 1.5rem;
-  padding: 1.25rem 1.5rem;
-  border: 1px solid var(--app-border-subtle);
-  background: var(--p-content-background);
-  transition: border-color 0.15s, transform 0.15s;
-
-  & + & {
-    margin-top: 0.5rem;
-  }
-
-  &:not(&--head):hover {
-    border-color: var(--p-primary-color);
-    transform: translateX(4px);
-  }
-
-  &--head {
-    padding-top: 0;
-    padding-bottom: 0.5rem;
-    border: 0;
-    background: none;
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--p-text-muted-color);
-  }
-
-  @media (max-width: 767px) {
-    grid-template-columns: 1fr auto;
-    gap: 0.5rem 1rem;
-
-    &--head {
-      display: none;
-    }
-
-    > :nth-child(2),
-    > :nth-child(3),
-    > :nth-child(4) {
-      grid-column: 1;
-    }
-
-    .open-btn {
-      grid-row: 1;
-      grid-column: 2;
-    }
-  }
+  grid-template-columns: repeat(auto-fill, minmax(max(13rem, calc((100% - 3 * 1.25rem) / 4)), 1fr));
+  gap: 1.25rem;
 }
 
-.wine-row.is-open {
-  border-color: var(--p-primary-color);
-
-  &:hover {
-    transform: none;
-  }
-}
-
-.wine-detail {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: 2.5rem;
-  margin-top: 0.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--app-border-subtle);
-  animation: unfold 0.2s ease-out;
-
-  @media (max-width: 767px) {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-}
-
-.detail-label {
-  margin-bottom: 0.5rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--p-primary-color);
-}
-
-.detail-facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem 1.5rem;
-  margin: 0;
-
-  dd {
-    margin: 0;
-  }
-}
-
-@keyframes unfold {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-}
-
-.open-btn {
-  display: inline-flex;
+.more-btn {
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 0;
-  background: var(--p-primary-color);
-  font-size: 1.25rem;
-  color: #fff;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 1px dashed var(--app-border-field);
+  background: transparent;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--p-text-color);
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition: border-color 0.15s, background-color 0.15s;
 
   &:hover {
-    background: var(--p-primary-hover-color);
+    border-style: solid;
+    border-color: var(--p-primary-color);
+    background: color-mix(in srgb, var(--p-primary-color) 8%, transparent);
   }
+}
+
+.reset-link {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--p-primary-color);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }

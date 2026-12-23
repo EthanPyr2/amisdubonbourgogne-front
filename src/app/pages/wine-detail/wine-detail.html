@@ -1,0 +1,71 @@
+<section class="light-band min-h-[70vh]">
+  <div class="mx-auto max-w-6xl px-6 py-12">
+    <a routerLink="/carte" class="back-link">← Retour à la carte</a>
+
+    @if (wine(); as wine) {
+      <article class="fiche mt-8">
+        <div class="fiche__visual">
+          @if (wine.vintage) {
+            <span class="fiche__badge">{{ wine.vintage }}</span>
+          }
+          <app-wine-bottle class="h-80" [color]="wine.color" [imageUrl]="wine.imageUrl" />
+        </div>
+
+        <div class="fiche__body">
+          <p class="eyebrow">{{ wine.region.name }} · {{ colorLabels[wine.color] }}</p>
+          <h1 class="font-display text-4xl leading-tight md:text-5xl">{{ wine.appellation }}</h1>
+          @if (wine.cuvee) {
+            <p class="fiche__muted mt-2 font-display text-2xl">{{ wine.cuvee }}</p>
+          }
+          <p class="mt-4 text-lg">{{ wine.producer }}</p>
+
+          <div class="fiche__formats">
+            @for (format of wine.formats; track format.volumeCl) {
+              <div class="fiche__format">
+                <span class="fiche__muted text-sm">{{ formatVolume(format.volumeCl) }}</span>
+                <strong class="text-2xl">{{ formatPrice(format.price) }}</strong>
+              </div>
+            }
+          </div>
+
+          <h2 class="detail-label mt-10">Notes de dégustation</h2>
+          <p class="leading-relaxed whitespace-pre-line">{{ wine.description || 'Description à venir.' }}</p>
+
+          <dl class="fiche__facts">
+            <div><dt class="detail-label">Région</dt><dd>{{ wine.region.name }}</dd></div>
+            <div><dt class="detail-label">Couleur</dt><dd>{{ colorLabels[wine.color] }}</dd></div>
+            <div><dt class="detail-label">Cépages</dt><dd>{{ wine.grapes || '—' }}</dd></div>
+            <div><dt class="detail-label">Millésime</dt><dd>{{ wine.vintage ?? 'À préciser' }}</dd></div>
+          </dl>
+
+          <p class="fiche__muted mt-10 text-sm">
+            Disponible à la cave de Soiron.
+            <a [routerLink]="[]" fragment="contact" class="fiche__link">Horaires et contact</a>
+          </p>
+        </div>
+      </article>
+
+      @if (sameProducer().length) {
+        <section class="mt-20">
+          <p class="eyebrow">{{ wine.producer }}</p>
+          <h2 class="mb-8 font-display text-3xl">Du même producteur</h2>
+          <div class="wine-grid">
+            @for (other of sameProducer(); track other.slug) {
+              <app-wine-card [wine]="other" />
+            }
+          </div>
+        </section>
+      }
+    } @else if (loading()) {
+      <p class="fiche__muted py-24 text-center">Chargement de la fiche…</p>
+    } @else if (error()) {
+      <p class="fiche__muted py-24 text-center">La fiche n'a pas pu être chargée. Réessayez dans un instant.</p>
+    } @else {
+      <div class="py-24 text-center">
+        <h1 class="font-display text-4xl">Ce vin n'est plus à la carte</h1>
+        <p class="fiche__muted mt-4">Il a peut-être été retiré ou son lien a changé.</p>
+        <a routerLink="/carte" class="back-link mt-8 inline-block">Voir toute la carte</a>
+      </div>
+    }
+  </div>
+</section>

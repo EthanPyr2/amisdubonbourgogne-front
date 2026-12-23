@@ -67,3 +67,15 @@
     transform: translateY(8px);
   }
 }
+
+.photo-preview {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 8rem;
+  height: 11rem;
+  border: 1px solid var(--app-border-field);
+  border-radius: 0.75rem;
+  background: linear-gradient(180deg, #f9f7f3, #ece8e1);
+}

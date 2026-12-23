@@ -25,6 +25,7 @@ export class Login {
   protected password = '';
   protected readonly error = signal<string | null>(null);
   protected readonly submitting = signal(false);
+  protected readonly showPassword = signal(false);
 
   constructor() {
     this.auth.checkSession().subscribe((connected) => {

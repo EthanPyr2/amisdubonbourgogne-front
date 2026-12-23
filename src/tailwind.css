@@ -4,4 +4,5 @@
 
 @theme {
   --font-display: "Playfair Display", Georgia, serif;
+  --container-site: 96rem;
 }

@@ -1,5 +1,5 @@
 <section class="relative overflow-hidden">
-  <div class="relative z-10 mx-auto grid max-w-7xl items-end gap-12 px-6 pt-20 pb-40 lg:grid-cols-[1.5fr_1fr]">
+  <div class="relative z-10 mx-auto grid max-w-site items-end gap-12 px-6 pt-20 pb-40 lg:grid-cols-[1.5fr_1fr]">
     <div>
       <p class="eyebrow">Caviste indépendant · Soiron</p>
       <h1 class="font-display text-5xl leading-[1.05] md:text-7xl">
@@ -18,7 +18,7 @@
 </section>
 
 <section id="selection" class="spotlight">
-  <div class="mx-auto max-w-7xl px-6 py-24">
+  <div class="mx-auto max-w-site px-6 py-24">
     <div class="mb-12 flex flex-wrap items-end justify-between gap-6">
       <div>
         <p class="eyebrow">Sélection du moment</p>
@@ -39,16 +39,7 @@
               @if (wine.vintage) {
                 <span class="wine-card__badge">{{ wine.vintage }}</span>
               }
-              <svg class="h-56 drop-shadow-xl" viewBox="0 0 60 200" aria-hidden="true">
-                <path d="M24 0h12v58c0 10 14 18 14 34v100a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8V92c0-16 14-24 14-34z" fill="#1c1c1c" />
-                <rect x="24" y="0" width="12" height="34" rx="2" [attr.fill]="capsuleColor(wine.color)" />
-                <rect x="13" y="112" width="34" height="50" rx="2" fill="#f4efe6" />
-                <rect x="19" y="122" width="22" height="2.5" [attr.fill]="capsuleColor(wine.color)" />
-                <rect x="17" y="130" width="26" height="1.5" fill="#9a9a9a" />
-                <rect x="21" y="135" width="18" height="1.5" fill="#9a9a9a" />
-                <rect x="23" y="150" width="14" height="1.5" fill="#9a9a9a" />
-                <rect x="15" y="96" width="3" height="92" rx="1.5" fill="#fff" opacity=".1" />
-              </svg>
+              <app-wine-bottle class="h-56" [color]="wine.color" [imageUrl]="wine.imageUrl" />
             </div>
 
             <div class="flex flex-1 flex-col p-6">
@@ -78,7 +69,7 @@
   </div>
 </section>
 
-<section class="mx-auto max-w-7xl px-6 py-24">
+<section class="mx-auto max-w-site px-6 py-24">
   <div class="mb-12 flex flex-wrap items-end justify-between gap-6">
     <div>
       <p class="eyebrow">Parcourir la cave</p>
@@ -89,12 +80,13 @@
 
   <div class="grid gap-px border border-(--app-border-subtle) bg-(--app-border-subtle) md:grid-cols-2">
     @for (terroir of terroirs; track terroir.title; let i = $index) {
-      <a class="terroir" routerLink="/carte" [queryParams]="terroir.queryParams">
-        <span class="text-xs tracking-[0.2em] text-(--p-text-muted-color) uppercase">0{{ i + 1 }}</span>
+      <a class="terroir" routerLink="/carte" [queryParams]="terroir.queryParams"
+         [style.background-image]="'url(' + terroir.image + ')'">
+        <span class="terroir__muted text-xs tracking-[0.2em] uppercase">0{{ i + 1 }}</span>
         <div class="mt-16 flex items-end justify-between gap-6">
           <div>
             <h3 class="font-display text-3xl">{{ terroir.title }}</h3>
-            <p class="mt-2 text-sm text-(--p-text-muted-color)">{{ terroir.tagline }}</p>
+            <p class="terroir__muted mt-2 text-sm">{{ terroir.tagline }}</p>
           </div>
           <span class="terroir__arrow" aria-hidden="true">→</span>
         </div>

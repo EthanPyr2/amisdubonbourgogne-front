@@ -1,0 +1,28 @@
+<a class="card" [routerLink]="['/carte', wine().slug]">
+  <div class="card__visual">
+    @if (wine().vintage) {
+      <span class="card__badge">{{ wine().vintage }}</span>
+    }
+    <app-wine-bottle class="h-40" [color]="wine().color" [imageUrl]="wine().imageUrl" />
+  </div>
+
+  <div class="card__body">
+    <div class="card__info">
+      <h3 class="font-display text-xl leading-snug">{{ wine().appellation }}</h3>
+      @if (wine().cuvee) {
+        <p class="card__muted mt-1 text-sm">{{ wine().cuvee }}</p>
+      }
+      <p class="card__muted mt-2 text-sm">{{ wine().producer }}</p>
+    </div>
+
+    <div class="card__footer">
+      <span>
+        @if (wine().formats.length > 1) {
+          <span class="card__muted text-xs">dès </span>
+        }
+        <strong class="text-lg">{{ formatPrice(minPrice()) }}</strong>
+      </span>
+      <span class="card__cta" aria-hidden="true">→</span>
+    </div>
+  </div>
+</a>

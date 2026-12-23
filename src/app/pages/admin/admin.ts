@@ -13,6 +13,9 @@ import { AuthService } from '../../service/auth.service';
 import { apiErrorMessage } from '../../shared/api-error';
 import { Router } from '@angular/router';
 import {Checkbox} from 'primeng/checkbox';
+import { catchError, map, Observable, of, switchMap } from 'rxjs';
+import { WineBottle } from '../../shared/wine-bottle';
+import { resizeImage } from '../../shared/resize-image';
 
 type StatusFilter = 'available' | 'unavailable' | 'featured';
 
@@ -85,6 +88,7 @@ function emptyWine(): WineForm {
     TableModule,
     TextareaModule,
     Checkbox,
+    WineBottle,
   ],
   selector: 'app-admin',
   styleUrl: './admin.scss',
@@ -136,8 +140,56 @@ export class Admin {
   private readonly wineForm = viewChild.required<NgForm>('wineForm');
   private readonly formPanel = viewChild.required<ElementRef<HTMLElement>>('formPanel');
 
+  protected readonly imageFile = signal<Blob | null>(null);
+  protected readonly imagePreview = signal<string | null>(null);
+  protected readonly imageRemoved = signal(false);
+  protected readonly shownImage = computed(
+    () => this.imagePreview() ?? (this.imageRemoved() ? null : (this.editing()?.imageUrl ?? null)),
+  );
+
+  protected async onImageSelected(input: HTMLInputElement): Promise<void> {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+      this.notify('error', 'Choisissez une image JPEG, PNG ou WebP.');
+      return;
+    }
+    try {
+      this.setImage(await resizeImage(file));
+      this.imageRemoved.set(false);
+    } catch {
+      this.notify('error', "Cette image n'a pas pu être lue.");
+    }
+  }
+
+  protected removeImage(): void {
+    this.setImage(null);
+    this.imageRemoved.set(true);
+  }
+
+  private setImage(image: Blob | null): void {
+    const previous = this.imagePreview();
+    if (previous) URL.revokeObjectURL(previous);
+    this.imageFile.set(image);
+    this.imagePreview.set(image ? URL.createObjectURL(image) : null);
+  }
+
+  private resetImage(): void {
+    this.setImage(null);
+    this.imageRemoved.set(false);
+  }
+
+  private saveImage(id: number): Observable<unknown> {
+    const image = this.imageFile();
+    if (image) return this.wineAdminService.uploadImage(id, image);
+    if (this.imageRemoved() && this.editing()?.imageUrl) return this.wineAdminService.deleteImage(id);
+    return of(null);
+  }
+
   protected editWine(wine: Wine): void {
     this.wineForm().resetForm();
+    this.resetImage();
     this.wine = wineToForm(wine);
     this.editing.set(wine);
     this.formPanel().nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -145,6 +197,7 @@ export class Admin {
 
   protected cancelEdit(): void {
     this.wineForm().resetForm();
+    this.resetImage();
     this.wine = emptyWine();
     this.editing.set(null);
   }
@@ -258,11 +311,25 @@ export class Admin {
     const save$ = editing
       ? this.wineAdminService.update(editing.id!, request)
       : this.wineAdminService.create(request);
-    save$.subscribe({
-      next: (saved) => {
+    save$
+      .pipe(
+        switchMap((saved) =>
+          this.saveImage(saved.id!).pipe(
+            map(() => ({ saved, imageError: null as unknown })),
+            catchError((imageError) => of({ saved, imageError })),
+          ),
+        ),
+      )
+      .subscribe({
+      next: ({ saved, imageError }) => {
         this.cancelEdit();
         this.loadWines();
-        this.notify('success', `${saved.appellation}${saved.vintage ? ' ' + saved.vintage : ''} ${editing ? 'modifié' : 'ajouté à la carte'}.`);
+        const name = `${saved.appellation}${saved.vintage ? ' ' + saved.vintage : ''}`;
+        if (imageError) {
+          this.notify('error', `${name} enregistré, mais la photo n'a pas été prise en compte : ${apiErrorMessage(imageError, 'erreur inconnue.')}`);
+        } else {
+          this.notify('success', `${name} ${editing ? 'modifié' : 'ajouté à la carte'}.`);
+        }
       },
       error: (err) =>
         this.notify('error', apiErrorMessage(err, editing ? "La modification n'a pas pu être enregistrée." : "Le vin n'a pas pu être ajouté.")),
