@@ -7,6 +7,7 @@ import { Wine, WineColor } from '../../model/wine.model';
 import { CarteState, SortKey } from '../../service/carte-state.service';
 import { COLOR_LABELS } from '../../shared/format';
 import { WineCard } from '../../shared/wine-card/wine-card';
+import { Seo } from '../../shared/seo.service';
 import { groupWines, RegionGroup } from './group-wines';
 
 const REGION_FILTERS = [
@@ -97,6 +98,13 @@ export class List {
   );
 
   constructor() {
+    inject(Seo).update({
+      title: 'La carte des vins · Les amis du bon Bourgogne',
+      description:
+        'Toute la carte de la cave de Soiron : vins de Bourgogne, du Rhône et de la Loire, champagnes et découvertes, avec millésimes, formats et prix.',
+      path: '/carte',
+    });
+
     this.route.queryParamMap
       .pipe(takeUntilDestroyed())
       .subscribe((params) => {

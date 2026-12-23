@@ -10,7 +10,7 @@ import { Footer } from './layout/footer/footer';
   selector: 'app-root',
   imports: [RouterOutlet, Navbar, Footer],
   template: `
-    <app-navbar />
+    <app-navbar ngSkipHydration />
     <main>
       <router-outlet />
     </main>

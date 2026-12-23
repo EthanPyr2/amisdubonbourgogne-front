@@ -4,6 +4,7 @@ import { forkJoin } from 'rxjs';
 import { Wine } from '../../model/wine.model';
 import { WinePublicService } from '../../service/winePublic.service';
 import { WineBottle } from '../../shared/wine-bottle';
+import { Seo } from '../../shared/seo.service';
 
 interface Terroir {
   title: string;
@@ -32,6 +33,13 @@ export class Landing {
   ];
 
   constructor() {
+    inject(Seo).update({
+      title: 'Les amis du bon Bourgogne · Caviste indépendant à Soiron',
+      description:
+        'Cave à vins indépendante à Soiron : une sélection de vins de Bourgogne, du Rhône et de la Loire choisie par Gerard Mostert. Découvrez la carte et les conseils de la cave.',
+      path: '/',
+    });
+
     forkJoin({
       featured: this.winePublicService.listFeatured(),
       all: this.winePublicService.list(),

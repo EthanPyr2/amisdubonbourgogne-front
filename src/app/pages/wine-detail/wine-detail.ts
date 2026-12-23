@@ -1,12 +1,13 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, RESPONSE_INIT, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { CarteState } from '../../service/carte-state.service';
 import { COLOR_LABELS, formatPrice, formatVolume } from '../../shared/format';
 import { WineBottle } from '../../shared/wine-bottle';
 import { WineCard } from '../../shared/wine-card/wine-card';
+import { Seo } from '../../shared/seo.service';
+import { Wine } from '../../model/wine.model';
 
 @Component({
   imports: [RouterLink, WineBottle, WineCard],
@@ -17,7 +18,8 @@ import { WineCard } from '../../shared/wine-card/wine-card';
 export class WineDetail {
   private readonly state = inject(CarteState);
   private readonly route = inject(ActivatedRoute);
-  private readonly title = inject(Title);
+  private readonly seo = inject(Seo);
+  private readonly responseInit = inject(RESPONSE_INIT, { optional: true });
 
   private readonly slug = toSignal(this.route.paramMap.pipe(map((params) => params.get('slug') ?? '')), {
     initialValue: '',
@@ -47,8 +49,45 @@ export class WineDetail {
     effect(() => {
       const wine = this.wine();
       if (wine) {
-        this.title.setTitle(`${wine.appellation} · Les amis du bon Bourgogne`);
+        this.updateSeo(wine);
+      } else if (!this.loading() && !this.error() && this.responseInit) {
+        this.responseInit.status = 404;
       }
+    });
+  }
+
+  private updateSeo(wine: Wine): void {
+    const name = [wine.appellation, wine.cuvee, wine.vintage].filter(Boolean).join(' ');
+    const path = `/carte/${wine.slug}`;
+    const minPrice = Math.min(...wine.formats.map((f) => f.price));
+    const summary = `${name} de ${wine.producer} (${wine.region.name}), ${COLOR_LABELS[wine.color].toLowerCase()}. À partir de ${formatPrice(minPrice)} à la cave des amis du bon Bourgogne à Soiron.`;
+    const description = wine.description
+      ? wine.description.replace(/\s+/g, ' ').trim().slice(0, 155)
+      : summary;
+
+    this.seo.update({
+      title: `${name} · ${wine.producer} · Les amis du bon Bourgogne`,
+      description,
+      path,
+      image: wine.imageUrl,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name,
+        brand: { '@type': 'Brand', name: wine.producer },
+        category: COLOR_LABELS[wine.color],
+        description: wine.description ?? summary,
+        image: this.seo.absolute(wine.imageUrl ?? '/regions/cave.jpg'),
+        url: this.seo.absolute(path),
+        offers: wine.formats.map((format) => ({
+          '@type': 'Offer',
+          name: formatVolume(format.volumeCl),
+          price: format.price.toFixed(2),
+          priceCurrency: 'EUR',
+          availability: 'https://schema.org/InStock',
+          url: this.seo.absolute(path),
+        })),
+      },
     });
   }
 }

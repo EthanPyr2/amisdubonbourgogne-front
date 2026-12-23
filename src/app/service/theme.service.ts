@@ -1,4 +1,4 @@
-import { effect, Injectable, signal } from '@angular/core';
+import { DOCUMENT, effect, inject, Injectable, signal } from '@angular/core';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -8,10 +8,12 @@ const STORAGE_KEY = 'theme';
 export class ThemeService {
   readonly mode = signal<ThemeMode>(readSavedMode() ?? 'dark');
 
+  private readonly document = inject(DOCUMENT);
+
   constructor() {
     effect(() => {
       const mode = this.mode();
-      document.documentElement.style.colorScheme = mode;
+      this.document.documentElement.style.colorScheme = mode;
       try {
         localStorage.setItem(STORAGE_KEY, mode);
       } catch {
