@@ -4,3 +4,5 @@ dist
 .git
 .vscode
 .idea
+compose.yaml
+Caddyfile

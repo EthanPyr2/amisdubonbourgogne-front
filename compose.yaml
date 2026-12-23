@@ -1,0 +1,49 @@
+name: amisdubonbourgogne-v2
+
+services:
+  db:
+    image: docker.io/library/postgres:17-alpine
+    environment:
+      POSTGRES_DB: amis_bourgogne
+      POSTGRES_USER: ${DB_USERNAME:-bourgogne}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-bourgogne}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ../amisdubonbourgogne-web
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/amis_bourgogne
+      DB_USERNAME: ${DB_USERNAME:-bourgogne}
+      DB_PASSWORD: ${DB_PASSWORD:-bourgogne}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  front:
+    build: .
+    environment:
+      API_URL: http://api:8080
+      SITE_URL: ${SITE_URL:-http://localhost:4200}
+    depends_on:
+      - api
+
+  proxy:
+    image: docker.io/library/caddy:2-alpine
+    ports:
+      - "${FRONT_PORT:-4200}:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro,Z
+    depends_on:
+      - front
+      - api
+
+volumes:
+  db-data:
