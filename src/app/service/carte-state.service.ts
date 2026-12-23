@@ -13,6 +13,7 @@ export class CarteState {
   readonly color = signal<WineColor | null>(null);
   readonly sort = signal<SortKey>('carte');
   readonly visibleCounts = signal<ReadonlyMap<string, number>>(new Map());
+  readonly activeSlug = signal<string | null>(null);
 
   readonly wines = signal<Wine[]>([]);
   readonly featuredSlugs = signal<ReadonlySet<string>>(new Set());

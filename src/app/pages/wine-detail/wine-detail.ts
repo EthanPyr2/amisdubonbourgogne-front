@@ -25,6 +25,7 @@ export class WineDetail {
     initialValue: '',
   });
 
+  protected readonly activeSlug = this.state.activeSlug;
   protected readonly loading = this.state.loading;
   protected readonly error = this.state.error;
   protected readonly wine = computed(() => this.state.wines().find((w) => w.slug === this.slug()) ?? null);
@@ -50,6 +51,7 @@ export class WineDetail {
       const wine = this.wine();
       if (wine) {
         this.updateSeo(wine);
+        this.state.activeSlug.set(wine.slug);
       } else if (!this.loading() && !this.error() && this.responseInit) {
         this.responseInit.status = 404;
       }

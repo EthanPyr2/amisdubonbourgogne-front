@@ -8,7 +8,8 @@
           @if (wine.vintage) {
             <span class="fiche__badge">{{ wine.vintage }}</span>
           }
-          <app-wine-bottle class="h-80" [color]="wine.color" [imageUrl]="wine.imageUrl" />
+          <app-wine-bottle class="h-80" [color]="wine.color" [imageUrl]="wine.imageUrl"
+                           [style.view-transition-name]="activeSlug() === wine.slug ? 'wine-bottle' : null" />
         </div>
 
         <div class="fiche__body">

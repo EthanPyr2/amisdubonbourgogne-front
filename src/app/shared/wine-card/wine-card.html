@@ -1,9 +1,10 @@
-<a class="card" [routerLink]="['/carte', wine().slug]">
+<a class="card" [routerLink]="['/carte', wine().slug]" (click)="markActive()">
   <div class="card__visual">
     @if (wine().vintage) {
       <span class="card__badge">{{ wine().vintage }}</span>
     }
-    <app-wine-bottle class="h-40" [color]="wine().color" [imageUrl]="wine().imageUrl" />
+    <app-wine-bottle class="h-40" [color]="wine().color" [imageUrl]="wine().imageUrl"
+                     [style.view-transition-name]="active() ? 'wine-bottle' : null" />
   </div>
 
   <div class="card__body">

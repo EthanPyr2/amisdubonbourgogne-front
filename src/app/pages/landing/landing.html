@@ -32,7 +32,7 @@
     @if (loading()) {
       <p class="text-[#525252]">Chargement de la sélection…</p>
     } @else {
-      <div class="grid gap-6 md:grid-cols-3">
+      <div class="reveal grid gap-6 md:grid-cols-3">
         @for (wine of spotlight(); track wine.slug) {
           <article class="wine-card">
             <div class="wine-card__visual">
@@ -80,7 +80,7 @@
 
   <div class="grid gap-px border border-(--app-border-subtle) bg-(--app-border-subtle) md:grid-cols-2">
     @for (terroir of terroirs; track terroir.title; let i = $index) {
-      <a class="terroir" routerLink="/carte" [queryParams]="terroir.queryParams"
+      <a class="terroir reveal" routerLink="/carte" [queryParams]="terroir.queryParams"
          [style.background-image]="'url(' + terroir.image + ')'">
         <span class="terroir__muted text-xs tracking-[0.2em] uppercase">0{{ i + 1 }}</span>
         <div class="mt-16 flex items-end justify-between gap-6">

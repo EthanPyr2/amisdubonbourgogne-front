@@ -1,8 +1,9 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
-import { provideRouter, withInMemoryScrolling } from '@angular/router';
+import { provideRouter, withInMemoryScrolling, withViewTransitions } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './auth/auth.interceptor';
 import { apiBaseInterceptor } from './shared/site-config';
+import { onViewTransitionCreated } from './shared/view-transitions';
 import { providePrimeNG } from 'primeng/config';
 import { AmisDuBonBourgognePreset } from './theme';
 
@@ -15,7 +16,8 @@ export const appConfig: ApplicationConfig = {
     provideZonelessChangeDetection(),
     provideRouter(
       routes,
-      withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'disabled' }),
+      withInMemoryScrolling(),
+      withViewTransitions({ skipInitialTransition: true, onViewTransitionCreated }),
     ),
     provideHttpClient(withFetch(), withInterceptors([apiBaseInterceptor, authInterceptor])),
     providePrimeNG({
